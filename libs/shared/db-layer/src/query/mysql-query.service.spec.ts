@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -53,9 +54,9 @@ describe('MysqlQueryService', () => {
 
   it('query() should call mysqlService.dbQuery() and output query and results if debug mode is enabled', () => {
     const { service, configService } = setup();
-    const infoSpy = spyOn(console, 'info');
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
     configService.debugMode.set(true);
-    const querySpy = spyOn(TestBed.inject(MysqlService), 'dbQuery').and.returnValue(of({ id: 'mock value' } as TableRow));
+    const querySpy = vi.spyOn(TestBed.inject(MysqlService), 'dbQuery').mockReturnValue(of({ id: 'mock value' } as TableRow));
     const myQuery = 'SELECT azerothcore FROM projects;';
 
     service.query(myQuery).subscribe(() => {
@@ -67,9 +68,9 @@ describe('MysqlQueryService', () => {
 
   it('query() should call mysqlService.dbQuery() and not output anything if debug mode is disabled', () => {
     const { service, configService } = setup();
-    const logSpy = spyOn(console, 'log');
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     configService.debugMode.set(false);
-    const querySpy = spyOn(TestBed.inject(MysqlService), 'dbQuery').and.returnValue(of(undefined as any));
+    const querySpy = vi.spyOn(TestBed.inject(MysqlService), 'dbQuery').mockReturnValue(of(undefined as any));
     const myQuery = 'SELECT azerothcore FROM projects;';
 
     service.query(myQuery).subscribe(() => {
@@ -82,7 +83,7 @@ describe('MysqlQueryService', () => {
   it('selectAll() should correctly work', () => {
     const { service } = setup();
     const data: TableRow[] = [{ key: 'value' }];
-    const querySpy = spyOn(service, 'query').and.returnValue(of(data));
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
 
     service.selectAll('my_ac', 'param', 'value').subscribe((res) => {
       expect(res).toEqual(data);
@@ -94,7 +95,7 @@ describe('MysqlQueryService', () => {
   it('selectAllMultipleKeys() should correctly work', () => {
     const { service } = setup();
     const data: TableRow[] = [{ key: 'value' }];
-    const querySpy = spyOn(service, 'query').and.returnValue(of(data));
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
     const row: TableRow = { k1: 1, k2: 2 };
 
     service.selectAllMultipleKeys('my_ac', row).subscribe((res) => {
@@ -107,7 +108,7 @@ describe('MysqlQueryService', () => {
   it('getMaxId() should correctly work', () => {
     const { service } = setup();
     const data: MaxRow[] = [{ max: 123 }];
-    const querySpy = spyOn(service, 'query').and.returnValue(of());
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of());
 
     service.getMaxId('my_ac', 'param').subscribe((res) => {
       expect(res).toEqual(data);
@@ -120,7 +121,7 @@ describe('MysqlQueryService', () => {
     const { service } = setup();
     const id = 1234;
     const data: SmartScripts[] = [{ entryorguid: 1111 } as SmartScripts];
-    const querySpy = spyOn(service, 'query').and.returnValue(of(data));
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
 
     service.getTimedActionlists(id).subscribe((res) => {
       expect(res).toEqual(data);
@@ -129,6 +130,102 @@ describe('MysqlQueryService', () => {
     expect(querySpy).toHaveBeenCalledWith(
       `SELECT * FROM smart_scripts WHERE source_type = 9 AND entryorguid >= ${id * 100} AND entryorguid < ${id * 100 + 100}`,
     );
+  });
+
+  it('getCreatureSpawnsByEntry() should correctly work', () => {
+    const { service } = setup();
+    const data = [{ mapId: 0, x: 1, y: 2, orientation: 0, guid: 5 }];
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
+
+    service.getCreatureSpawnsByEntry(123).then((res) => {
+      expect(res).toEqual(data);
+    });
+
+    expect(querySpy).toHaveBeenCalledWith(
+      'SELECT map AS mapId, position_x AS x, position_y AS y, orientation, guid FROM creature WHERE id = 123',
+    );
+  });
+
+  it('getGameObjectSpawnsByEntry() should correctly work', () => {
+    const { service } = setup();
+    const data = [{ mapId: 0, x: 1, y: 2, orientation: 0, guid: 5 }];
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
+
+    service.getGameObjectSpawnsByEntry(123).then((res) => {
+      expect(res).toEqual(data);
+    });
+
+    expect(querySpy).toHaveBeenCalledWith(
+      'SELECT map AS mapId, position_x AS x, position_y AS y, rotation0 AS orientation, guid FROM gameobject WHERE id = 123',
+    );
+  });
+
+  it('getCreaturesDroppingItem() should correctly work', () => {
+    const { service } = setup();
+    const data = [{ entry: 456 }];
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
+
+    service.getCreaturesDroppingItem(789).then((res) => {
+      expect(res).toEqual(data);
+    });
+
+    expect(querySpy).toHaveBeenCalledWith(
+      `SELECT DISTINCT ct.entry AS entry FROM creature_template AS ct
+       INNER JOIN creature_loot_template AS clt ON clt.Entry = ct.lootid
+       WHERE ct.lootid > 0 AND clt.Item = 789 LIMIT 2`,
+    );
+  });
+
+  it('getGameObjectsDroppingItem() should correctly work', () => {
+    const { service } = setup();
+    const data = [{ entry: 456 }];
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
+
+    service.getGameObjectsDroppingItem(789).then((res) => {
+      expect(res).toEqual(data);
+    });
+
+    expect(querySpy).toHaveBeenCalledWith(
+      `SELECT DISTINCT gt.entry AS entry FROM gameobject_template AS gt
+       INNER JOIN gameobject_loot_template AS glt ON glt.Entry = gt.Data1
+       WHERE gt.Data1 > 0 AND glt.Item = 789 LIMIT 2`,
+    );
+  });
+
+  it('getQuestRelationEntries() should correctly work', () => {
+    const { service } = setup();
+    const data = [{ id: 123 }];
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
+
+    service.getQuestRelationEntries('creature_queststarter', 456).then((res) => {
+      expect(res).toEqual(data);
+    });
+
+    expect(querySpy).toHaveBeenCalledWith('SELECT id FROM creature_queststarter WHERE quest = 456');
+  });
+
+  it('getTables() should correctly work', () => {
+    const { service } = setup();
+    const data: TableRow[] = [{ Tables_in_acore_world: 'creature_template' }];
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
+
+    service.getTables().subscribe((res) => {
+      expect(res).toEqual(data);
+    });
+
+    expect(querySpy).toHaveBeenCalledWith('SHOW TABLES');
+  });
+
+  it('getColumns() should correctly work', () => {
+    const { service } = setup();
+    const data: TableRow[] = [{ Field: 'entry' }];
+    const querySpy = vi.spyOn(service, 'query').mockReturnValue(of(data));
+
+    service.getColumns('creature_template').subscribe((res) => {
+      expect(res).toEqual(data);
+    });
+
+    expect(querySpy).toHaveBeenCalledWith('SHOW COLUMNS FROM `creature_template`');
   });
 
   describe('Query builders', () => {
@@ -810,8 +907,8 @@ describe('MysqlQueryService', () => {
 
     function setupHelpers() {
       const { service } = setup();
-      spyOn(service, 'queryValue').and.returnValue(resultToObs);
-      spyOn(service, 'queryValueToPromise').and.returnValue(resultToPromise);
+      vi.spyOn(service, 'queryValue').mockReturnValue(resultToObs);
+      vi.spyOn(service, 'queryValueToPromise').mockReturnValue(resultToPromise);
       return { service };
     }
 
@@ -829,7 +926,7 @@ describe('MysqlQueryService', () => {
       { name: 'getCreatureNameById', query: `SELECT name AS v FROM creature_template WHERE entry = ${id}` },
       {
         name: 'getCreatureNameByGuid',
-        query: `SELECT name AS v FROM creature_template AS ct INNER JOIN creature AS c ON ct.entry = c.id1 WHERE c.guid = ${guid}`,
+        query: `SELECT name AS v FROM creature_template AS ct INNER JOIN creature AS c ON ct.entry = c.id WHERE c.guid = ${guid}`,
       },
       { name: 'getGameObjectNameById', query: `SELECT name AS v FROM gameobject_template WHERE entry = ${id}` },
       {
@@ -911,7 +1008,7 @@ describe('MysqlQueryService', () => {
 
     it('getReputationRewardByFaction (usingPrev)', async () => {
       const { service } = setupHelpers();
-      spyOn(service, 'query').and.returnValue(of([]));
+      vi.spyOn(service, 'query').mockReturnValue(of([]));
       expect(await service.getReputationRewardByFaction(id)).toEqual([]);
       expect(await service.getReputationRewardByFaction(id)).toEqual([]);
       expect(service.query).toHaveBeenCalledTimes(1);

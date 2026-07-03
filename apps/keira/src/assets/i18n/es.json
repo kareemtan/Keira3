@@ -49,6 +49,14 @@
     "DATABASE": "Base de Datos",
     "USE_SSL": "Usar SSL/TLS",
     "SSL_TOOLTIP": "Requerido para servidores con require_secure_transport=ON",
+    "USE_SSH_TUNNEL": "Túnel SSH",
+    "SSH_TOOLTIP": "Conectar a MySQL a través de un túnel SSH",
+    "SSH_HOST": "Host SSH",
+    "SSH_PORT": "Puerto SSH",
+    "SSH_USER": "Usuario SSH",
+    "SSH_PASSWORD": "Contraseña SSH / Frase secreta",
+    "SSH_PRIVATE_KEY": "Clave Privada",
+    "SSH_KEY_PLACEHOLDER": "Opcional - seleccionar archivo de clave",
     "SAVE_PASSWORD": "Guardar Contraseña",
     "REMEMBER_ME": "Recordarme",
     "LOAD_RECENT": "Cargar Reciente",
@@ -63,6 +71,8 @@
     "UNSAVED_CHANGES": "Cambios sin guardar",
     "DISCONNECT": "Desconectar",
     "MODAL_DISCONNECT": "¿Estás seguro de que deseas desconectarte?",
+    "SSH_TUNNEL_ACTIVE": "Túnel SSH",
+    "SSH_TUNNEL_VIA": "Conectado vía túnel SSH a través de {{ host }}",
     "CREATURE": {
       "TITLE": "Criatura",
       "SELECT_CREATURE": "Seleccionar Criatura",
@@ -203,7 +213,9 @@
     "TOOLTIP": "Un editor SQL minimalista para ejecutar consultas personalizadas",
     "EXECUTE": "Ejecutar (F9)",
     "LEARN_SQL": "Aprenda el Lenguaje SQL",
-    "AFFECTED_ROWS": "Líneas afectadas:"
+    "AFFECTED_ROWS": "Líneas afectadas:",
+    "HIDE_TRACE": "Ocultar traza",
+    "SHOW_TRACE": "Mostrar traza"
   },
   "CREATURE": {
     "TEMPLATE": {
@@ -537,6 +549,10 @@
     "MAX_COUNT": "El Número Máximo de copias del Item que pueden aparecer en un sólo Botín individual. En el caso de las Referencias de Botín, este campo es el valor del recuento EXACTO.",
     "COMMENT": "Un comentario el cual ignora el emulador (usado para dejar anotaciones al respecto)"
   },
+  "LOOT_TEMPLATE": {
+    "SET_FIELD": "Debes establecer el campo <strong>`{{ LOOT_FIELD }}`</strong> de <strong>{{ ENTITY_TABLE }}</strong> para poder habilitar esta funcionalidad.",
+    "SET_FIELD_GO": "Debes establecer el campo <strong>`Data1` (lootid)</strong> y <strong>`type` (3 o 25)</strong> de <strong>{{ ENTITY_TABLE }}</strong> para poder habilitar esta funcionalidad."
+  },
   "OTHER_TEXTS": {
     "BROADCAST_TEXT": {
       "ID": "El ID único para el texto.",
@@ -617,7 +633,9 @@
         "SOURCE_TYPE_SPELL_CLICK_EVENT": "Identificador de la tabla npc_spellclick_spells.npc_entry",
         "SOURCE_TYPE_VEHICLE_SPELL": "Entrada de creature_template",
         "SOURCE_TYPE_SMART_EVENT": "Identificador de (smart_scripts.id) + 1",
-        "SOURCE_TYPE_NPC_VENDOR": "Entrada de npc_vendor"
+        "SOURCE_TYPE_NPC_VENDOR": "Entrada de npc_vendor",
+        "SOURCE_TYPE_PLAYER_LOOT_TEMPLATE": "loot id",
+        "SOURCE_TYPE_OBJECT_VISIBILITY": "0 = Creature, 1 = GameObject"
       },
       "ENTRY": {
         "SOURCE_TYPE_CREATURE_LOOT_TEMPLATE": "Item de creature_loot_template o reference_loot_template",
@@ -639,10 +657,14 @@
         "SOURCE_TYPE_SPELL": "Identificador de Hechizo extraído del archivo Spell.dbc",
         "SOURCE_TYPE_SPELL_CLICK_EVENT": "Hechizo de (npc_spellclick_spells.spell_id)",
         "SOURCE_TYPE_QUEST_AVAILABLE": "Identificador de Misión",
+        "SOURCE_TYPE_GOSSIP_HELLO": "creature_template.entry",
         "SOURCE_TYPE_VEHICLE_SPELL": "Identificador de Hechizo extraído del archivo Spell.dbc",
         "SOURCE_TYPE_SMART_EVENT": "Entrada o Identificador Único Global del Script Inteligente (smart_scripts) extraído de la tabla smart_scripts.entryorguid",
         "SOURCE_TYPE_NPC_VENDOR": "Valor extraído de la tabla npc_vendor.item",
-        "SOURCE_TYPE_SPELL_PROC": "Indetificador del Hechizo de Aura el cual desencadena el procedimiento"
+        "SOURCE_TYPE_SPELL_PROC": "Indetificador del Hechizo de Aura el cual desencadena el procedimiento",
+        "SOURCE_TYPE_PLAYER_LOOT_TEMPLATE": "item_template.entry",
+        "SOURCE_TYPE_CREATURE_RESPAWN": "creature_template.entry",
+        "SOURCE_TYPE_OBJECT_VISIBILITY": "creature_template.entry or gameobject_template.entry"
       },
       "TARGET": {
         "SOURCE_TYPE_SPELL_IMPLICIT_TARGET": "0 = Objetivo potencial del Hechizo;  1 = Casteador del Hechizo",
@@ -651,6 +673,7 @@
         "SOURCE_TYPE_CREATURE_TEMPLATE_VEHICLE": "0 = Vehículo montado por el jugador;  1 = Criatura del Vehículo",
         "SOURCE_TYPE_SPELL": "0 = Casteador del Hechizo;  1 =  Objetivo explícito del hechizo (sólo para aquellos Hechizos que tienen en cuenta el objeto seleccionado por el Casteador)",
         "SOURCE_TYPE_SPELL_CLICK_EVENT": "0 = Cliqueador;  1 = Objetivo del clic de Hechizo (cliqueante)",
+        "SOURCE_TYPE_GOSSIP_HELLO": "0 = Player;  1 = WorldObject",
         "SOURCE_TYPE_VEHICLE_SPELL": "0 = Jugador para el que se muestra la Barra de Hechizos;  1 =  Criatura del Vehículo",
         "SOURCE_TYPE_SMART_EVENT": "0 = Invocador;  1 = Objeto",
         "SOURCE_TYPE_SPELL_PROC": "0 = Actor; 1 = Objetivo de la Acción"
@@ -703,7 +726,9 @@
         "CONDITION_QUESTSTATE": "Identificador de Misión extrado dentro de la tabla quest_template.ID",
         "CONDITION_QUEST_OBJECTIVE_PROGRESS": "Identificador de Misión extrado dentro de la tabla 'quest_template.id'",
         "CONDITION_WORLD_SCRIPT": "WorldStateCondition (definido en WorldState.h)",
-        "CONDITION_AI_DATA": "índice de datos"
+        "CONDITION_AI_DATA": "índice de datos",
+        "CONDITION_RANDOM_DUNGEON": "0 = do not check difficulty; 1 = check difficulty (ConditionValue2)",
+        "CONDITION_UNIT_IN_COMBAT": "Siempre es 0 (se evalúa como verdadero cuando la unidad objetivo (ConditionTarget) está en combate)"
       },
       "VALUE2": {
         "CONDITION_NONE": "(Nunca usado)",
@@ -725,7 +750,8 @@
         "CONDITION_QUESTSTATE": "Máscara de Estado de Misión (state_mask)",
         "CONDITION_QUEST_OBJECTIVE_PROGRESS": "Identificador de Objetivo de Misión - Véase la tabla quest_template.RequiredNpcOrGo",
         "CONDITION_WORLD_SCRIPT": "estado, 0 = no usado",
-        "CONDITION_AI_DATA": "valor (a comparar)"
+        "CONDITION_AI_DATA": "valor (a comparar)",
+        "CONDITION_RANDOM_DUNGEON": "If ConditionValue1 = 1, compares against the player current map difficulty. Value must be less than MAX_DIFFICULTY"
       },
       "VALUE3": {
         "CONDITION_NONE": "(Nunca Usado)",
@@ -792,9 +818,13 @@
       "MAX_TARGETS": "Número máximo de objetivos a los cuales puede afectar el hechizo.",
       "MAX_TARGET_LEVEL": "Nivel máximo del objetivo al cual puede afectar el hechizo.",
       "CASTER_AURA_STATE": "Cuál condición debe cumplirse para poder lanzar el hechizo.",
+      "EXCLUDE_CASTER_AURA_STATE": "Which caster aura state prevents the spell from being cast",
       "CASTER_AURA_SPELL": "Cuál aura debe estar activa para poder lanzar el hechizo.",
+      "EXCLUDE_CASTER_AURA_SPELL": "Which Aura must not be active to be able to cast the spell",
       "TARGET_AURA_STATE": "Cuál condición debe cumplirse en el objetivo para poder lanzar el hechizo.",
+      "EXCLUDE_TARGET_AURA_STATE": "Which target aura state prevents the spell from being cast on the target",
       "TARGET_AURA_SPELL": "Cuál aura debe estar activa en el objetivo para poder lanzar el hechizo.",
+      "EXCLUDE_TARGET_AURA_SPELL": "Which Aura must not be active on the target to be able to cast the spell",
       "REQUIRES_SPELL_FOCUS": "Si es necesario ?enfocar el hechizo? para poder lanzarlo. El jugador debe estar en rango del gameobject apropiado con tipo = 8.",
       "CUMULATIVE_AURA": "Para hechizos acumulables, cantidad máxima de acumulaciones en el objetivo. Dejar en 0 para hechizos no acumulables.",
       "RECOVERY_TIME": "Enfriamiento del hechizo. Puede variar con el nivel del conjurador.",
@@ -863,6 +893,7 @@
         "EFFECT_MISC_VALUE": "Usado para valores especiales varios del efecto, comúnmente Entry de criaturas/items/gameobject usados o invocados.",
         "EFFECT_MISC_VALUE_B": "Usado para efectos según los valores misceláneos especiales (misc), comúnmente Entry de criaturas/items/gameobject usados o invocados.",
         "EFFECT_TRIGGER_SPELL": "Entry del hechizo activado en el objetivo afectado por este efecto.",
+        "EFFECT_ITEM_TYPE": "Item entry, item class, or item type value used by the according effect when it creates, summons, or requires an item.",
         "EFFECT_POINTS_PER_COMBO": "Bonificación al valor base del efecto, basado en la cantidad de puntos de combo en el objetivo.",
         "EFFECT_DIE_SIDES": "Número de caras de los dados que se tiran para el valor aleatorio del efecto.",
         "EFFECT_CHAIN_AMPLITUDE": "Se utiliza para disminuir (o aumentar) el valor del efecto en los siguientes objetivos encadenados.",
@@ -921,5 +952,11 @@
     "SEARCH": "Buscar",
     "SEARCHING": "Buscando...",
     "FOUND_GUIDS": "GUIDs sin usar encontrados:"
+  },
+  "MAP_VIEWER": {
+    "LOADING": "Cargando datos del mapa…",
+    "NO_DATA": "No hay datos de mapa disponibles",
+    "SHOW": "Mostrar mapa",
+    "HIDE": "Ocultar mapa"
   }
 }

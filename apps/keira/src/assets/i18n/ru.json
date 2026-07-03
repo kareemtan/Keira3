@@ -49,6 +49,14 @@
     "DATABASE": "База данных",
     "USE_SSL": "Использовать SSL/TLS",
     "SSL_TOOLTIP": "Требуется для серверов с require_secure_transport=ON",
+    "USE_SSH_TUNNEL": "SSH туннель",
+    "SSH_TOOLTIP": "Подключение к MySQL через SSH туннель",
+    "SSH_HOST": "SSH хост",
+    "SSH_PORT": "SSH порт",
+    "SSH_USER": "SSH пользователь",
+    "SSH_PASSWORD": "SSH пароль / парольная фраза",
+    "SSH_PRIVATE_KEY": "Приватный ключ",
+    "SSH_KEY_PLACEHOLDER": "Необязательно - выберите файл ключа",
     "SAVE_PASSWORD": "Сохранить пароль",
     "REMEMBER_ME": "Запомнить меня",
     "LOAD_RECENT": "Последнее",
@@ -63,6 +71,8 @@
     "UNSAVED_CHANGES": "Несохраненные изменения",
     "DISCONNECT": "Отсоединить",
     "MODAL_DISCONNECT": "Вы уверены, что хотите отсоединиться?",
+    "SSH_TUNNEL_ACTIVE": "SSH Туннель",
+    "SSH_TUNNEL_VIA": "Подключено через SSH туннель ({{ host }})",
     "CREATURE": {
       "TITLE": "Существа",
       "SELECT_CREATURE": "Выбрать существо",
@@ -203,7 +213,9 @@
     "TOOLTIP": "Оптимизированный SQL Редактор для выполнения пользовательских запросов",
     "EXECUTE": "Выполнить (F9)",
     "LEARN_SQL": "изучить язык SQL",
-    "AFFECTED_ROWS": "Затронутые строки:"
+    "AFFECTED_ROWS": "Затронутые строки:",
+    "HIDE_TRACE": "Скрыть трассировку",
+    "SHOW_TRACE": "Показать трассировку"
   },
   "CREATURE": {
     "TEMPLATE": {
@@ -537,6 +549,10 @@
     "MAX_COUNT": "Максимальное количество копий предмета за один лут. Для ссылок это ТОЧНОЕ значение.",
     "COMMENT": "Комментарий, игнорируемый ядром"
   },
+  "LOOT_TEMPLATE": {
+    "SET_FIELD": "Необходимо установить поле <strong>`{{ LOOT_FIELD }}`</strong> в <strong>{{ ENTITY_TABLE }}</strong>, чтобы включить эту функцию.",
+    "SET_FIELD_GO": "Необходимо установить поля <strong>`Data1` (lootid)</strong> и <strong>`type` (3 или 25)</strong> в <strong>{{ ENTITY_TABLE }}</strong>, чтобы включить эту функцию."
+  },
   "OTHER_TEXTS": {
     "BROADCAST_TEXT": {
       "ID": "Уникальный ID текста.",
@@ -617,7 +633,9 @@
         "SOURCE_TYPE_SPELL_CLICK_EVENT": "npc_spellclick_spells.npc_entry",
         "SOURCE_TYPE_VEHICLE_SPELL": "Запись creature_template",
         "SOURCE_TYPE_SMART_EVENT": "ID (smart_scripts.id) + 1",
-        "SOURCE_TYPE_NPC_VENDOR": "Запись npc_vendor"
+        "SOURCE_TYPE_NPC_VENDOR": "Запись npc_vendor",
+        "SOURCE_TYPE_PLAYER_LOOT_TEMPLATE": "loot id",
+        "SOURCE_TYPE_OBJECT_VISIBILITY": "0 = Creature, 1 = GameObject"
       },
       "ENTRY": {
         "SOURCE_TYPE_CREATURE_LOOT_TEMPLATE": "Предмет creature_loot_template или reference_loot_template",
@@ -639,10 +657,14 @@
         "SOURCE_TYPE_SPELL": "ID заклинания из Spell.dbc",
         "SOURCE_TYPE_SPELL_CLICK_EVENT": "Заклинание (npc_spellclick_spells.spell_id)",
         "SOURCE_TYPE_QUEST_AVAILABLE": "ID задания",
+        "SOURCE_TYPE_GOSSIP_HELLO": "creature_template.entry",
         "SOURCE_TYPE_VEHICLE_SPELL": "ID заклинания из Spell.dbc",
         "SOURCE_TYPE_SMART_EVENT": "smart_scripts.entryorguid",
         "SOURCE_TYPE_NPC_VENDOR": "npc_vendor.item",
-        "SOURCE_TYPE_SPELL_PROC": "ID заклинания ауры, вызывающей срабатывание"
+        "SOURCE_TYPE_SPELL_PROC": "ID заклинания ауры, вызывающей срабатывание",
+        "SOURCE_TYPE_PLAYER_LOOT_TEMPLATE": "item_template.entry",
+        "SOURCE_TYPE_CREATURE_RESPAWN": "creature_template.entry",
+        "SOURCE_TYPE_OBJECT_VISIBILITY": "creature_template.entry or gameobject_template.entry"
       },
       "TARGET": {
         "SOURCE_TYPE_SPELL_IMPLICIT_TARGET": "0 = Потенциальная цель заклинания;  1 = Заклинатель",
@@ -651,6 +673,7 @@
         "SOURCE_TYPE_CREATURE_TEMPLATE_VEHICLE": "0 = Игрок на транспорте;  1 = Существо-транспорт",
         "SOURCE_TYPE_SPELL": "0 = Заклинатель;  1 = Явная цель заклинания (только для заклинаний, учитывающих выбранный заклинателем объект)",
         "SOURCE_TYPE_SPELL_CLICK_EVENT": "0 = Кликнувший;  1 = Цель клика",
+        "SOURCE_TYPE_GOSSIP_HELLO": "0 = Player;  1 = WorldObject",
         "SOURCE_TYPE_VEHICLE_SPELL": "0 = Игрок, для которого показана панель заклинаний;  1 = Существо-транспорт",
         "SOURCE_TYPE_SMART_EVENT": "0 = Инициатор;  1 = Объект",
         "SOURCE_TYPE_SPELL_PROC": "0 = Действующий; 1 = Цель действия"
@@ -703,7 +726,9 @@
         "CONDITION_QUESTSTATE": "quest_template.ID",
         "CONDITION_QUEST_OBJECTIVE_PROGRESS": "quest_template.id",
         "CONDITION_WORLD_SCRIPT": "WorldStateCondition (определено в WorldState.h)",
-        "CONDITION_AI_DATA": "индекс данных"
+        "CONDITION_AI_DATA": "индекс данных",
+        "CONDITION_RANDOM_DUNGEON": "0 = do not check difficulty; 1 = check difficulty (ConditionValue2)",
+        "CONDITION_UNIT_IN_COMBAT": "Всегда 0 (принимает значение true, когда цель (ConditionTarget) находится в бою)"
       },
       "VALUE2": {
         "CONDITION_NONE": "(Не используется)",
@@ -725,7 +750,8 @@
         "CONDITION_QUESTSTATE": "маска состояния",
         "CONDITION_QUEST_OBJECTIVE_PROGRESS": "ID цели задания — см. quest_template.RequiredNpcOrGo",
         "CONDITION_WORLD_SCRIPT": "состояние, 0 = не используется",
-        "CONDITION_AI_DATA": "значение (для сравнения)"
+        "CONDITION_AI_DATA": "значение (для сравнения)",
+        "CONDITION_RANDOM_DUNGEON": "If ConditionValue1 = 1, compares against the player current map difficulty. Value must be less than MAX_DIFFICULTY"
       },
       "VALUE3": {
         "CONDITION_NONE": "(Не используется)",
@@ -792,9 +818,13 @@
       "MAX_TARGETS": "Максимальное количество целей заклинания.",
       "MAX_TARGET_LEVEL": "Максимальный уровень цели, на которую может подействовать заклинание.",
       "CASTER_AURA_STATE": "Какое условие должно быть выполнено для применения заклинания",
+      "EXCLUDE_CASTER_AURA_STATE": "Which caster aura state prevents the spell from being cast",
       "CASTER_AURA_SPELL": "Какая аура должна быть активна для применения заклинания",
+      "EXCLUDE_CASTER_AURA_SPELL": "Which Aura must not be active to be able to cast the spell",
       "TARGET_AURA_STATE": "Какое условие должно быть выполнено для применения заклинания к цели.",
+      "EXCLUDE_TARGET_AURA_STATE": "Which target aura state prevents the spell from being cast on the target",
       "TARGET_AURA_SPELL": "Какая аура должна быть активна на цели для применения заклинания",
+      "EXCLUDE_TARGET_AURA_SPELL": "Which Aura must not be active on the target to be able to cast the spell",
       "REQUIRES_SPELL_FOCUS": "Нужен ли фокус заклинания. Игрок должен находиться в радиусе объекта с type=8.",
       "CUMULATIVE_AURA": "Для стакающихся заклинаний — макс. количество стаков на цели. Для нестакающихся оставьте 0.",
       "RECOVERY_TIME": "Перезарядка заклинания. Может меняться с уровнем заклинателя.",
@@ -863,6 +893,7 @@
         "EFFECT_MISC_VALUE": "Специальные значения для эффектов, обычно записи вызываемых существ/предметов/объектов.",
         "EFFECT_MISC_VALUE_B": "Специальные значения для эффектов, обычно записи вызываемых существ/предметов/объектов.",
         "EFFECT_TRIGGER_SPELL": "Запись заклинания, срабатывающего на цели от этого эффекта.",
+        "EFFECT_ITEM_TYPE": "Item entry, item class, or item type value used by the according effect when it creates, summons, or requires an item.",
         "EFFECT_POINTS_PER_COMBO": "Бонус к базовому значению эффекта на основе количества приёмов серии на цели.",
         "EFFECT_DIE_SIDES": "Количество граней кубика для случайного значения эффекта.",
         "EFFECT_CHAIN_AMPLITUDE": "Используется для уменьшения (или увеличения) значения эффекта на следующих целях цепочки.",
@@ -921,5 +952,11 @@
     "SEARCH": "Поиск",
     "SEARCHING": "Поиск...",
     "FOUND_GUIDS": "Найденные неиспользуемые GUID:"
+  },
+  "MAP_VIEWER": {
+    "LOADING": "Загрузка данных карты…",
+    "NO_DATA": "Данные карты недоступны",
+    "SHOW": "Показать карту",
+    "HIDE": "Скрыть карту"
   }
 }

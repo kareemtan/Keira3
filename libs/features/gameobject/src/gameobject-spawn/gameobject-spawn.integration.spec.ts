@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -28,7 +29,7 @@ describe('GameobjectSpawn integration tests', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [ToastrModule.forRoot(), ModalModule.forRoot(), GameobjectSpawnComponent, RouterTestingModule, TranslateTestingModule],
+      imports: [ToastrModule.forRoot(), ModalModule, GameobjectSpawnComponent, RouterTestingModule, TranslateTestingModule],
       providers: [
         provideZonelessChangeDetection(),
         provideNoopAnimations(),
@@ -46,9 +47,12 @@ describe('GameobjectSpawn integration tests', () => {
     handlerService.isNew = creatingNew;
 
     const queryService = TestBed.inject(MysqlQueryService);
-    const querySpy = spyOn(queryService, 'query').and.returnValue(of([]));
+    const querySpy = vi.spyOn(queryService, 'query').mockReturnValue(of([]));
 
-    spyOn(queryService, 'selectAll').and.returnValue(of(creatingNew ? [] : [originalRow0, originalRow1, originalRow2]));
+    vi.spyOn(queryService, 'selectAll').mockReturnValue(of(creatingNew ? [] : [originalRow0, originalRow1, originalRow2]));
+    const sqliteQueryService = TestBed.inject(SqliteQueryService);
+    vi.spyOn(sqliteQueryService, 'getAllWorldMapAreas').mockResolvedValue([]);
+    vi.spyOn(sqliteQueryService, 'getAllWorldMapOverlays').mockResolvedValue([]);
 
     const fixture = TestBed.createComponent(GameobjectSpawnComponent);
     const page = new GameobjectSpawnPage(fixture);
@@ -114,7 +118,7 @@ describe('GameobjectSpawn integration tests', () => {
         id +
         ", 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, '');\n";
 
-      querySpy.calls.reset();
+      querySpy.mockClear();
 
       page.addNewRow();
       expect(page.getEditorTableRowsCount()).toBe(1);
@@ -126,7 +130,7 @@ describe('GameobjectSpawn integration tests', () => {
 
       page.clickExecuteQuery();
       expect(querySpy).toHaveBeenCalledTimes(1);
-      expect(querySpy.calls.mostRecent().args[0]).toContain(expectedQuery);
+      expect(querySpy.mock.calls.at(-1)[0]).toContain(expectedQuery);
     });
 
     it('adding a row and changing its values should correctly update the queries', () => {
@@ -429,11 +433,11 @@ describe('GameobjectSpawn integration tests', () => {
       page.expectUniqueError();
     });
 
-    xit('changing a value via AreaSelector should correctly work', async () => {
+    it.skip('changing a value via AreaSelector should correctly work', async () => {
       const { fixture, page } = setup(false);
       const field = 'areaId';
       const sqliteQueryService = TestBed.inject(SqliteQueryService);
-      spyOn(sqliteQueryService, 'query').and.returnValue(of([{ m_ID: 123, m_ParentAreaID: 456, m_AreaName_lang: 'Mock Area' }]));
+      vi.spyOn(sqliteQueryService, 'query').mockReturnValue(of([{ m_ID: 123, m_ParentAreaID: 456, m_AreaName_lang: 'Mock Area' }]));
 
       // because this is a multi-row editor
       page.clickRowOfDatatable(0);
@@ -462,6 +466,20 @@ describe('GameobjectSpawn integration tests', () => {
           "(1, 1234, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, ''),\n" +
           "(2, 1234, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, '');",
       );
+    });
+
+    it('clicking a map pin should select the matching spawn row', () => {
+      const { fixture } = setup(false);
+      const component = fixture.componentInstance;
+      const selectSpy = vi.spyOn(component['editorService'], 'onRowSelection');
+
+      component.onMapPinClick({ mapId: 0, x: 0, y: 0, guid: 2 });
+      expect(selectSpy).toHaveBeenCalledTimes(1);
+      expect(component['editorService'].selectedRowId).toBe(2);
+
+      selectSpy.mockClear();
+      component.onMapPinClick({ mapId: 0, x: 0, y: 0, guid: 999 });
+      expect(selectSpy).not.toHaveBeenCalled();
     });
   });
 });
